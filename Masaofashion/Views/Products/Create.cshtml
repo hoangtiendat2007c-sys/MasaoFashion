@@ -1,0 +1,497 @@
+﻿@model Masaofashion.ViewModels.ProductViewModel
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm mới";
+}
+
+<style>
+    /* Rubies-inspired Admin Product Create */
+    .admin-container {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .admin-header {
+        border-bottom: 1px solid #e0e0e0;
+        padding: 24px 32px;
+        background: #fafafa;
+    }
+
+    .admin-title {
+        font-size: 20px;
+        font-weight: 300;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #1a1a1a;
+    }
+
+    .section-title {
+        font-size: 11px;
+        font-weight: 400;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 16px;
+        margin-bottom: 32px;
+    }
+
+    .form-label {
+        font-size: 10px;
+        font-weight: 400;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #666;
+        margin-bottom: 8px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+        border: 1px solid #ddd;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 300;
+        border-radius: 2px;
+        transition: border-color 0.2s ease;
+    }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #000;
+        }
+
+    .color-variant-box {
+        background: #fafafa;
+        padding: 24px;
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        margin-bottom: 24px;
+    }
+
+    .size-item-box {
+        margin-bottom: 12px;
+    }
+
+    .btn-primary {
+        background: #000;
+        color: white;
+        font-size: 10px;
+        font-weight: 400;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 14px 32px;
+        border: none;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+
+        .btn-primary:hover {
+            background: #333;
+        }
+
+    .btn-secondary {
+        background: #f5f5f5;
+        color: #666;
+        font-size: 10px;
+        font-weight: 400;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 14px 32px;
+        border: none;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+    .btn-add {
+        background: #f5f5f5;
+        color: #666;
+        font-size: 10px;
+        font-weight: 400;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 10px 20px;
+        border: none;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+
+        .btn-add:hover {
+            background: #000;
+            color: white;
+        }
+
+    .btn-delete {
+        color: #999;
+        transition: color 0.2s ease;
+    }
+
+        .btn-delete:hover {
+            color: #d32f2f;
+        }
+
+    .file-input {
+        font-size: 11px;
+        font-weight: 300;
+    }
+
+        .file-input::file-selector-button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            background: #fafafa;
+            font-size: 10px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+            .file-input::file-selector-button:hover {
+                background: #000;
+                color: white;
+                border-color: #000;
+            }
+
+    .image-preview {
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        padding: 4px;
+    }
+
+    .alert-info {
+        background: #e3f2fd;
+        border-left: 3px solid #2196f3;
+        padding: 16px 20px;
+        border-radius: 2px;
+    }
+
+        .alert-info p {
+            font-size: 12px;
+            font-weight: 300;
+            color: #1565c0;
+        }
+
+    .validation-error {
+        color: #d32f2f;
+        font-size: 11px;
+        font-weight: 300;
+        margin-top: 6px;
+    }
+</style>
+
+<div class="admin-container bg-white">
+    <div class="max-w-6xl mx-auto py-16 px-4">
+        <div class="bg-white shadow-sm border border-gray-200">
+
+            <div class="admin-header">
+                <h3 class="admin-title">Thêm sản phẩm mới</h3>
+            </div>
+
+            <div class="p-8">
+                <form asp-action="Create" method="post" enctype="multipart/form-data" id="productForm">
+                    <div asp-validation-summary="ModelOnly" class="bg-red-50 border-l-4 border-red-500 text-red-700 px-6 py-4 mb-8 validation-error" role="alert"></div>
+
+                    <h5 class="section-title">Thông tin cơ bản</h5>
+
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="Name" class="form-label block">Tên sản phẩm</label>
+                                <input asp-for="Name" class="form-input w-full" placeholder="Nhập tên sản phẩm" />
+                                <span asp-validation-for="Name" class="validation-error block"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="Sku" class="form-label block">Mã sản phẩm (SKU)</label>
+                                <input asp-for="Sku" class="form-input w-full" placeholder="VD: AO-POLO-001" />
+                                <span asp-validation-for="Sku" class="validation-error block"></span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="Brand" class="form-label block">Thương hiệu</label>
+                                <input asp-for="Brand" class="form-input w-full" placeholder="Nhập tên thương hiệu" />
+                                <span asp-validation-for="Brand" class="validation-error block"></span>
+                            </div>
+
+                            <div>
+                                <label asp-for="Price" class="form-label block">Giá</label>
+                                <div class="flex">
+                                    <input asp-for="Price" class="form-input flex-grow rounded-r-none text-right" type="number" step="1000" min="0" placeholder="500000" />
+                                    <span class="inline-flex items-center px-4 border border-l-0 border-gray-300 bg-gray-50 text-gray-500 text-xs font-light rounded-r-md">VND</span>
+                                </div>
+                                <span asp-validation-for="Price" class="validation-error block"></span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="Gender" class="form-label block">Phân loại</label>
+                                <select asp-for="Gender" asp-items="Model.GenderOptions" class="form-select w-full">
+                                    <option value="" disabled selected>-- Chọn Phân loại --</option>
+                                </select>
+                                <span asp-validation-for="Gender" class="validation-error block"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Description" class="form-label block">Mô tả</label>
+                            <textarea asp-for="Description" class="form-textarea w-full" rows="4" placeholder="Mô tả chi tiết về sản phẩm"></textarea>
+                            <span asp-validation-for="Description" class="validation-error block"></span>
+                        </div>
+                    </div>
+
+                    <div class="my-12 border-t border-gray-200"></div>
+
+                    <h5 class="section-title">Chi tiết biến thể (Màu sắc & Size)</h5>
+                    <div class="alert-info mb-8">
+                        <p>Thêm ít nhất 1 màu. Mỗi màu phải có ít nhất 1 size và tồn kho.</p>
+                    </div>
+
+                    <div id="colorsContainer">
+                        @if (!Model.Colors.Any())
+                        {
+                            var defaultColor = new Masaofashion.ViewModels.ProductColorViewModel();
+                            defaultColor.Sizes.Add(new Masaofashion.ViewModels.ProductSizeViewModel());
+                            Model.Colors.Add(defaultColor);
+                        }
+
+                        @for (int i = 0; i < Model.Colors.Count; i++)
+                        {
+                            <div class="color-variant-box" data-index="@i">
+
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pb-6 mb-6 border-b border-gray-200">
+                                    <div class="md:col-span-3">
+                                        <label class="form-label block">Tên màu</label>
+                                        <input type="text" name="Colors[@i].ColorName" value="@Model.Colors[i].ColorName" class="form-input w-full" placeholder="VD: Đen" required />
+                                    </div>
+
+                                    <div class="md:col-span-8">
+                                        <label class="form-label block">Ảnh đại diện màu</label>
+                                        <input type="file" name="Colors[@i].ImageFile" class="file-input w-full block text-gray-500" accept="image/*" onchange="previewImage(this, @i)" />
+                                        <input type="hidden" name="Colors[@i].ImagePath" value="@Model.Colors[i].ImagePath" />
+
+                                        <img id="preview-@i" class="image-preview mt-3"
+                                             style="max-width: 80px; height: 80px; object-fit: cover; @(string.IsNullOrEmpty(Model.Colors[i].ImagePath) ? "display: none;" : "")"
+                                             src="@Model.Colors[i].ImagePath" />
+                                    </div>
+
+                                    <div class="md:col-span-1 text-right">
+                                        <button type="button" class="btn-delete p-2" onclick="removeColor(this)">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="ml-6 pl-6 border-l-2 border-gray-200">
+                                    <h6 class="form-label mb-4">Các Size & Tồn kho</h6>
+
+                                    @if (!Model.Colors[i].Sizes.Any())
+                                    {
+                                        Model.Colors[i].Sizes.Add(new Masaofashion.ViewModels.ProductSizeViewModel());
+                                    }
+
+                                    @for (int j = 0; j < Model.Colors[i].Sizes.Count; j++)
+                                    {
+                                        <div class="size-item-box grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-3" data-size-index="@j">
+                                            <div class="md:col-span-5">
+                                                <label class="form-label block">Tên Size</label>
+                                                <input type="text" name="Colors[@i].Sizes[@j].SizeName" value="@Model.Colors[i].Sizes[j].SizeName" class="form-input w-full" placeholder="VD: S, M, L" required />
+                                            </div>
+                                            <div class="md:col-span-6">
+                                                <label class="form-label block">Tồn kho</label>
+                                                <input type="number" name="Colors[@i].Sizes[@j].StockQuantity" value="@Model.Colors[i].Sizes[j].StockQuantity" class="form-input w-full" min="0" required />
+                                            </div>
+                                            <div class="md:col-span-1 text-right pt-5">
+                                                <button type="button" class="btn-delete p-1" onclick="removeSize(this)">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="ml-6 pl-6 mt-6">
+                                    <button type="button" class="btn-add" onclick="addSize(this)">
+                                        + Thêm Size
+                                    </button>
+                                </div>
+
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-8 text-center md:text-left">
+                        <button type="button" class="btn-primary" onclick="addColor()">
+                            + Thêm biến thể màu khác
+                        </button>
+                    </div>
+
+                    <div class="my-12 border-t border-gray-200"></div>
+
+                    <div class="flex justify-center space-x-4">
+                        <button type="submit" class="btn-primary">
+                            Lưu và hoàn tất
+                        </button>
+                        <a asp-action="Index" class="btn-secondary">
+                            Quay lại
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        function previewImage(input, colorIndex) {
+            const preview = document.getElementById(`preview-${colorIndex}`);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+        }
+
+        function addColor() {
+            const container = document.getElementById('colorsContainer');
+            const newColorIndex = container.children.length;
+
+            const colorHtml = `
+            <div class="color-variant-box" data-index="${newColorIndex}">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pb-6 mb-6 border-b border-gray-200">
+                    <div class="md:col-span-3">
+                        <label class="form-label block">Tên màu</label>
+                        <input type="text" name="Colors[${newColorIndex}].ColorName" class="form-input w-full" placeholder="VD: Xanh" required />
+                    </div>
+                    <div class="md:col-span-8">
+                        <label class="form-label block">Ảnh đại diện màu</label>
+                        <input type="file" name="Colors[${newColorIndex}].ImageFile" class="file-input w-full block text-gray-500" accept="image/*" onchange="previewImage(this, ${newColorIndex})" />
+                        <img id="preview-${newColorIndex}" class="image-preview mt-3" style="max-width: 80px; height: 80px; object-fit: cover; display: none;" />
+                    </div>
+                    <div class="md:col-span-1 text-right">
+                        <button type="button" class="btn-delete p-2" onclick="removeColor(this)">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="ml-6 pl-6 border-l-2 border-gray-200">
+                    <h6 class="form-label mb-4">Các Size & Tồn kho</h6>
+                    ${createSizeHtml(newColorIndex, 0)}
+                </div>
+                <div class="ml-6 pl-6 mt-6">
+                    <button type="button" class="btn-add" onclick="addSize(this)">
+                        + Thêm Size
+                    </button>
+                </div>
+            </div>
+            `;
+            container.insertAdjacentHTML('beforeend', colorHtml);
+        }
+
+        function removeColor(button) {
+            const colorItems = document.querySelectorAll('.color-variant-box');
+            if (colorItems.length > 1) {
+                button.closest('.color-variant-box').remove();
+                updateIndices();
+            } else {
+                alert('Sản phẩm phải có ít nhất 1 màu!');
+            }
+        }
+
+        function addSize(button) {
+            const sizesContainer = button.closest('.color-variant-box').querySelector('.ml-6.pl-6.border-l-2');
+            const newSizeIndex = sizesContainer.querySelectorAll('.size-item-box').length;
+            const colorIndex = button.closest('.color-variant-box').getAttribute('data-index');
+
+            const sizeHtml = createSizeHtml(colorIndex, newSizeIndex);
+            const addButton = button.parentElement;
+            addButton.insertAdjacentHTML('beforebegin', sizeHtml);
+        }
+
+        function removeSize(button) {
+            const sizesContainer = button.closest('.ml-6.pl-6.border-l-2');
+            if (sizesContainer.querySelectorAll('.size-item-box').length > 1) {
+                button.closest('.size-item-box').remove();
+                updateIndices();
+            } else {
+                alert('Mỗi màu phải có ít nhất 1 size!');
+            }
+        }
+
+        function createSizeHtml(colorIndex, sizeIndex) {
+            return `
+            <div class="size-item-box grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-3" data-size-index="${sizeIndex}">
+                <div class="md:col-span-5">
+                    <label class="form-label block">Tên Size</label>
+                    <input type="text" name="Colors[${colorIndex}].Sizes[${sizeIndex}].SizeName" class="form-input w-full" placeholder="VD: S" required />
+                </div>
+                <div class="md:col-span-6">
+                    <label class="form-label block">Tồn kho</label>
+                    <input type="number" name="Colors[${colorIndex}].Sizes[${sizeIndex}].StockQuantity" value="0" class="form-input w-full" min="0" required />
+                </div>
+                <div class="md:col-span-1 text-right pt-5">
+                    <button type="button" class="btn-delete p-1" onclick="removeSize(this)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function updateIndices() {
+            const colorItems = document.querySelectorAll('#colorsContainer > .color-variant-box');
+
+            colorItems.forEach((colorItem, colorIndex) => {
+                colorItem.setAttribute('data-index', colorIndex);
+
+                colorItem.querySelectorAll('[name^="Colors["]').forEach(input => {
+                    const currentName = input.getAttribute('name');
+                    const newName = currentName.replace(/Colors\[\d+\]/, `Colors[${colorIndex}]`);
+                    input.setAttribute('name', newName);
+                });
+
+                const previewImg = colorItem.querySelector('.image-preview');
+                if (previewImg) previewImg.id = `preview-${colorIndex}`;
+
+                const fileInput = colorItem.querySelector('.file-input');
+                if (fileInput) fileInput.setAttribute('onchange', `previewImage(this, ${colorIndex})`);
+
+                const sizeItems = colorItem.querySelectorAll('.size-item-box');
+                sizeItems.forEach((sizeItem, sizeIndex) => {
+                    sizeItem.setAttribute('data-size-index', sizeIndex);
+
+                    sizeItem.querySelectorAll('[name^="Colors["]').forEach(sizeInput => {
+                        const currentName = sizeInput.getAttribute('name');
+                        const newName = currentName.replace(/Colors\[\d+\]\.Sizes\[\d+\]/, `Colors[${colorIndex}].Sizes[${sizeIndex}]`);
+                        sizeInput.setAttribute('name', newName);
+                    });
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', updateIndices);
+    </script>
+}

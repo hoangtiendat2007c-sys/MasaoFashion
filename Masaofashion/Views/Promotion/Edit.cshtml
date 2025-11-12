@@ -1,0 +1,315 @@
+﻿@model Masaofashion.Models.ProductPromotionViewModel
+@{
+    ViewData["Title"] = "Sửa Khuyến mãi";
+}
+
+<style>
+    .admin-view-container {
+        font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+        background: #fff
+    }
+
+    .page-header-section {
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 20px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center
+    }
+
+    .page-main-title {
+        font-size: 20px;
+        font-weight: 300;
+        letter-spacing: 1px;
+        color: #1a1a1a;
+        margin: 0
+    }
+
+    .content-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        overflow: hidden
+    }
+
+    .card-head {
+        background: #000;
+        color: #fff;
+        padding: 14px 18px
+    }
+
+        .card-head h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: .3px
+        }
+
+    .card-body {
+        padding: 20px
+    }
+
+    label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 6px;
+        display: block;
+        letter-spacing: .3px
+    }
+
+    .text-display-lg {
+        font-size: 22px;
+        font-weight: 500;
+        color: #1a1a1a
+    }
+
+    .text-price {
+        font-size: 24px;
+        font-weight: 600;
+        color: #2b3a67
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px
+    }
+
+    .input {
+        width: 100%;
+        border: 1px solid #dadada;
+        border-radius: 2px;
+        padding: 10px 12px;
+        font-size: 14px;
+        color: #1a1a1a
+    }
+
+        .input:focus {
+            outline: none;
+            border-color: #000;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.08)
+        }
+
+    .input-group {
+        display: flex;
+        align-items: stretch
+    }
+
+    .input-addon {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #dadada;
+        border-left: 0;
+        background: #fafafa;
+        padding: 0 10px;
+        font-size: 12px;
+        color: #888;
+        border-radius: 0 2px 2px 0
+    }
+
+    .help {
+        font-size: 12px;
+        color: #888;
+        margin-top: 8px
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px 18px;
+        border-top: 1px solid #efefef;
+        background: #fafafa
+    }
+
+    .btn {
+        border: none;
+        border-radius: 2px;
+        padding: 12px 18px;
+        font-size: 12px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        transition: .2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px
+    }
+
+    .btn-primary {
+        background: #000;
+        color: #fff
+    }
+
+        .btn-primary:hover {
+            background: #333
+        }
+
+    .btn-danger {
+        background: #e03131;
+        color: #fff
+    }
+
+        .btn-danger:hover {
+            background: #c92a2a
+        }
+
+    .mono {
+        font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace
+    }
+
+    .alert-success {
+        background: #f6ffed;
+        border: 1px solid #b7eb8f;
+        color: #389e0d;
+        padding: 10px 12px;
+        border-radius: 2px;
+        margin-bottom: 16px;
+        font-size: 13px
+    }
+
+    .validation {
+        color: #c92a2a;
+        font-size: 12px;
+        margin-top: 4px
+    }
+</style>
+
+<div class="admin-view-container max-w-2xl mx-auto py-10 px-4">
+    <div class="page-header-section">
+        <h2 class="page-main-title">Sửa Khuyến mãi</h2>
+        <a asp-action="Index" class="btn btn-primary" style="background:#f5f5f5;color:#666;text-transform:none;letter-spacing:.3px;">
+            ← Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="content-card">
+        <div class="card-head">
+            <h3><i class="fas fa-tags" style="margin-right:6px"></i>Thiết lập khuyến mãi</h3>
+        </div>
+
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert-success">@TempData["Success"]</div>
+            }
+
+            <div style="margin-bottom:14px">
+                <label>Sản phẩm</label>
+                <div class="text-display-lg">@Model.Name</div>
+            </div>
+            <div style="margin-bottom:18px">
+                <label>Giá gốc</label>
+                <div class="text-price">@Model.OriginalPrice.ToString("N0") đ</div>
+                <input type="hidden" id="originalPrice" value="@Model.OriginalPrice" />
+            </div>
+
+            <form asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="ProductId" />
+
+                <h4 style="font-size:14px;font-weight:500;color:#1a1a1a;letter-spacing:.5px;border-bottom:1px solid #efefef;padding-bottom:8px;margin-bottom:14px">
+                    Thiết lập giảm giá
+                </h4>
+
+                <div class="form-row">
+                    <div>
+                        <label asp-for="DiscountPercentage"></label>
+                        <div class="input-group">
+                            <input id="discountPercentage" asp-for="DiscountPercentage" type="number" step="1" min="0" max="100" class="input" style="border-right:0;border-radius:2px 0 0 2px;text-align:right" />
+                            <span class="input-addon">%</span>
+                        </div>
+                        <span asp-validation-for="DiscountPercentage" class="validation"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="SalePrice"></label>
+                        <div class="input-group">
+                            <input id="salePrice" asp-for="SalePrice" type="number" step="1000" min="0" class="input" style="border-right:0;border-radius:2px 0 0 2px;text-align:right" />
+                            <span class="input-addon">VND</span>
+                        </div>
+                        <span asp-validation-for="SalePrice" class="validation"></span>
+                        <div class="help">Tự tính theo % hoặc nhập trực tiếp. Hệ thống sẽ làm tròn theo bội 1.000đ.</div>
+                    </div>
+                </div>
+
+                <div class="form-row" style="margin-top:14px">
+                    <div>
+                        <label asp-for="SaleStartDate"></label>
+                        <input asp-for="SaleStartDate" type="date" class="input" />
+                        <span asp-validation-for="SaleStartDate" class="validation"></span>
+                    </div>
+                    <div>
+                        <label asp-for="SaleEndDate"></label>
+                        <input asp-for="SaleEndDate" type="date" class="input" />
+                        <span asp-validation-for="SaleEndDate" class="validation"></span>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Áp dụng
+                    </button>
+                    <button type="button" id="removeSale" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Xóa khuyến mãi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const originalPrice = parseFloat(document.getElementById('originalPrice').value) || 0;
+            const percentageInput = document.getElementById('discountPercentage');
+            const salePriceInput = document.getElementById('salePrice');
+            const removeButton = document.getElementById('removeSale');
+            const startDateInput = document.getElementById('SaleStartDate');
+            const endDateInput = document.getElementById('SaleEndDate');
+
+            // Nhập % -> tính giá
+            percentageInput.addEventListener('input', function () {
+                const p = parseFloat(this.value);
+                if (isNaN(p) || p < 0 || p > 100 || !originalPrice) {
+                    salePriceInput.value = '';
+                    return;
+                }
+                let newPrice = originalPrice * (1 - p / 100);
+                // Làm tròn về bội 1.000đ
+                newPrice = Math.round(newPrice / 1000) * 1000;
+                salePriceInput.value = newPrice;
+            });
+
+            // Nhập giá -> tính %
+            salePriceInput.addEventListener('input', function () {
+                const sp = parseFloat(this.value);
+                if (isNaN(sp) || sp < 0 || !originalPrice || sp > originalPrice) {
+                    percentageInput.value = '';
+                    return;
+                }
+                const pct = 100 * (1 - (sp / originalPrice));
+                percentageInput.value = Math.round(pct).toString();
+            });
+
+            // Xóa khuyến mãi
+            removeButton.addEventListener('click', function () {
+                if (confirm('Bạn có chắc muốn xóa khuyến mãi khỏi sản phẩm này?')) {
+                    percentageInput.value = '';
+                    salePriceInput.value = '';
+                    startDateInput.value = '';
+                    endDateInput.value = '';
+                    // Submit form để server gỡ KM (coi giá trị rỗng là bỏ KM)
+                    this.closest('form').submit();
+                }
+            });
+
+            // Nếu đã có giá KM thì đồng bộ % hiển thị
+            if (salePriceInput.value) {
+                salePriceInput.dispatchEvent(new Event('input'));
+            }
+        });
+    </script>
+}

@@ -1,0 +1,221 @@
+﻿@model IEnumerable<Masaofashion.ViewModels.ProductStockVM>
+
+@{
+    ViewData["Title"] = "Quản lý Tồn kho";
+    var formattedLabels = Model.Select(m => $"{m.ProductName} ({m.Sku}) - {m.ColorName} / {m.SizeName}").ToList();
+    var stockValues = Model.Select(m => m.StockQuantity).ToList();
+}
+
+<style>
+    .page-header {
+        border-bottom: 1px solid #f0f0f0;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+    }
+
+    .section-card {
+        background: #fff;
+        border: 1px solid #f0f0f0;
+        padding: 40px;
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+    }
+
+    .section-description {
+        font-size: 12px;
+        color: #999;
+        margin-bottom: 30px;
+    }
+
+    .stock-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+        .stock-table thead th {
+            background: #f9f9f9;
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stock-table tbody td {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+
+        .stock-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+    .product-name {
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 4px;
+    }
+
+    .product-sku {
+        font-size: 11px;
+        color: #999;
+        letter-spacing: 0.5px;
+    }
+
+    .stock-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        background: #fff1f0;
+        color: #e63946;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 4px;
+        border: 1px solid #ffccc7;
+    }
+
+    .variant-info {
+        font-size: 12px;
+    }
+
+    .variant-label {
+        color: #666;
+        margin-right: 4px;
+    }
+
+    .variant-value {
+        color: #1a1a1a;
+        font-weight: 500;
+    }
+</style>
+
+<div class="bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="text-3xl font-bold tracking-tight uppercase">
+                <i class="fas fa-warehouse mr-3"></i>Quản lý Tồn kho
+            </h1>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="section-card">
+            <h2 class="section-title">Sản phẩm Tồn kho thấp (Top 10 Chi tiết)</h2>
+            <p class="section-description">Hiển thị các biến thể (size/màu) có số lượng tồn kho thấp nhất</p>
+            <canvas id="lowStockChart" style="max-height:400px;"></canvas>
+        </div>
+
+        <!-- Table Section -->
+        <div class="section-card">
+            <h2 class="section-title">Bảng chi tiết Tồn kho (Top 10)</h2>
+            <p class="section-description">Danh sách chi tiết các sản phẩm cần nhập thêm hàng</p>
+
+            <div class="overflow-x-auto">
+                <table class="stock-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Phân loại</th>
+                            <th class="text-center">Tồn kho</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="product-name">@item.ProductName</div>
+                                    <div class="product-sku">SKU: @item.Sku</div>
+                                </td>
+                                <td>
+                                    <div class="variant-info mb-1">
+                                        <span class="variant-label">Màu:</span>
+                                        <span class="variant-value">@item.ColorName</span>
+                                    </div>
+                                    <div class="variant-info">
+                                        <span class="variant-label">Size:</span>
+                                        <span class="variant-value">@item.SizeName</span>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="stock-badge">@item.StockQuantity</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const lowStockLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(formattedLabels));
+        const lowStockData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(stockValues));
+
+        new Chart(document.getElementById('lowStockChart'), {
+            type: 'bar',
+            data: {
+                labels: lowStockLabels,
+                datasets: [{
+                    label: 'Số lượng tồn kho',
+                    data: lowStockData,
+                    backgroundColor: 'rgba(230, 57, 70, 0.8)',
+                    borderColor: '#e63946',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: {
+                            color: '#f0f0f0',
+                            borderColor: '#e0e0e0'
+                        },
+                        ticks: {
+                            font: {
+                                size: 11,
+                                family: 'Inter'
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                size: 11,
+                                family: 'Inter'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,170 @@
+﻿@model Masaofashion.ViewModels.CheckoutVM
+@using Masaofashion.Models
+
+@{
+    ViewData["Title"] = "Thanh toán Đơn hàng";
+    List<CartItem> cartItems = ViewData["CartItems"] as List<CartItem> ?? new List<CartItem>();
+    decimal vatAmount = (ViewData["VATAmount"] as decimal?) ?? 0m;
+    decimal subtotal = cartItems.Sum(item => item.Total);
+}
+
+<div class="container mx-auto py-16 px-4 max-w-7xl">
+    <h1 class="text-3xl font-light text-gray-900 mb-12 text-center tracking-wide uppercase">
+        Thanh Toán
+    </h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+        <!-- Cột Trái: Form thông tin -->
+        <div class="lg:col-span-2">
+
+            <!-- Khu vực Voucher -->
+            <div class="bg-gray-50 p-6 rounded-md mb-8">
+                <h2 class="text-sm font-light text-gray-900 uppercase tracking-wider mb-4">Mã giảm giá</h2>
+
+                @if (TempData["VoucherSuccess"] != null)
+                {
+                    <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 rounded-md text-sm mb-4 font-light">@TempData["VoucherSuccess"]</div>
+                }
+                @if (TempData["VoucherError"] != null)
+                {
+                    <div class="bg-red-50 border-l-4 border-red-500 text-red-800 p-4 rounded-md text-sm mb-4 font-light">@TempData["VoucherError"]</div>
+                }
+
+                <form asp-controller="Order" asp-action="Checkout" method="get">
+                    <div class="flex gap-3">
+                        <input type="text"
+                               name="voucherCode"
+                               value="@Model.VoucherCode"
+                               class="flex-grow border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm"
+                               placeholder="Nhập mã giảm giá" />
+                        <button type="submit"
+                                class="bg-black text-white font-light px-6 rounded-md hover:bg-gray-800 transition duration-200 uppercase tracking-wider text-xs">
+                            Áp dụng
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Form thông tin giao hàng -->
+            <div class="bg-white">
+                <h2 class="text-sm font-light text-gray-900 uppercase tracking-wider mb-6 pb-4 border-b">Thông tin giao hàng</h2>
+
+                <form asp-controller="Order" asp-action="PlaceOrder" method="post" id="shippingForm">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="TotalAmount" />
+                    <input type="hidden" asp-for="DiscountAmount" />
+                    <input type="hidden" asp-for="FinalAmount" />
+                    <input type="hidden" asp-for="VoucherCode" />
+                    <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm mb-6 font-light"></div>
+
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label asp-for="ReceiverName" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Họ và tên</label>
+                                <input asp-for="ReceiverName" id="receiverNameInput"
+                                       class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                                <span asp-validation-for="ReceiverName" class="text-red-500 text-xs mt-1 block font-light"></span>
+                            </div>
+                            <div>
+                                <label asp-for="PhoneNumber" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Số điện thoại</label>
+                                <input asp-for="PhoneNumber" id="phoneNumberInput"
+                                       class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                                <span asp-validation-for="PhoneNumber" class="text-red-500 text-xs mt-1 block font-light"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label asp-for="Email" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Email</label>
+                            <input asp-for="Email" id="emailInput" type="email"
+                                   class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                            <span asp-validation-for="Email" class="text-red-500 text-xs mt-1 block font-light"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="StreetAddress" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Địa chỉ</label>
+                            <input asp-for="StreetAddress" id="streetAddressInput"
+                                   class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                            <span asp-validation-for="StreetAddress" class="text-red-500 text-xs mt-1 block font-light"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label asp-for="Ward" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Phường/Xã</label>
+                                <input asp-for="Ward" id="wardInput"
+                                       class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                                <span asp-validation-for="Ward" class="text-red-500 text-xs mt-1 block font-light"></span>
+                            </div>
+                            <div>
+                                <label asp-for="District" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Quận/Huyện</label>
+                                <input asp-for="District" id="districtInput"
+                                       class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                                <span asp-validation-for="District" class="text-red-500 text-xs mt-1 block font-light"></span>
+                            </div>
+                            <div>
+                                <label asp-for="City" class="block text-xs font-light text-gray-600 mb-2 uppercase tracking-wider">Tỉnh/Thành phố</label>
+                                <input asp-for="City" id="cityInput"
+                                       class="w-full border border-gray-300 rounded-md px-4 py-3 focus:outline-none focus:border-gray-500 transition duration-200 font-light text-sm" />
+                                <span asp-validation-for="City" class="text-red-500 text-xs mt-1 block font-light"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 class="text-sm font-light text-gray-900 uppercase tracking-wider mt-12 mb-6 pb-4 border-b">Phương thức thanh toán</h2>
+                    <div class="space-y-4">
+                        <label class="flex items-center p-4 border border-gray-300 rounded-md cursor-pointer hover:border-gray-400 transition duration-200">
+                            <input id="cod" type="radio" asp-for="PaymentMethod" value="COD" checked
+                                   class="h-4 w-4 text-black border-gray-300 focus:ring-0" />
+                            <span class="ml-3 text-sm font-light text-gray-700">Thanh toán khi nhận hàng (COD)</span>
+                        </label>
+                    </div>
+
+                    <button type="submit"
+                            class="mt-10 w-full bg-black text-white font-light py-4 rounded-md hover:bg-gray-800 transition duration-300 uppercase tracking-widest text-sm">
+                        Hoàn tất đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cột Phải: Tóm tắt đơn hàng -->
+        <div class="lg:col-span-1">
+            <div class="bg-gray-50 p-6 rounded-md sticky top-8">
+                <h2 class="text-sm font-light text-gray-900 uppercase tracking-wider mb-6 pb-4 border-b border-gray-200">
+                    Đơn hàng (@cartItems.Count() sản phẩm)
+                </h2>
+
+                <div class="space-y-4 mb-6">
+                    @foreach (var item in cartItems)
+                    {
+                        <div class="flex justify-between items-start text-sm font-light">
+                            <span class="text-gray-600 flex-grow pr-4">@item.ProductName (@item.ColorName) × @item.Quantity</span>
+                            <span class="text-gray-900 whitespace-nowrap">@item.Total.ToString("N0") đ</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="border-t border-gray-200 pt-6 space-y-4">
+                    <div class="flex justify-between text-sm font-light">
+                        <span class="text-gray-600 uppercase tracking-wider text-xs">Tạm tính</span>
+                        <span class="text-gray-900">@subtotal.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="flex justify-between text-sm font-light text-red-600">
+                        <span class="text-gray-600 uppercase tracking-wider text-xs">Giảm giá</span>
+                        <span>-@Model.DiscountAmount.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="flex justify-between text-sm font-light">
+                        <span class="text-gray-600 uppercase tracking-wider text-xs">Thuế VAT (10%)</span>
+                        <span class="text-gray-900">@vatAmount.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="flex justify-between text-lg font-light pt-4 border-t border-gray-200">
+                        <span class="text-gray-900 uppercase tracking-wider text-sm">Tổng cộng</span>
+                        <span class="text-gray-900">@Model.FinalAmount.ToString("N0") đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>

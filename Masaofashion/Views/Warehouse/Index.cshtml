@@ -1,0 +1,248 @@
+﻿@* Vị trí: Views/Warehouse/Index.cshtml *@
+@model IEnumerable<Masaofashion.Models.ProductSize>
+
+@{
+    ViewData["Title"] = "Quản Lý Kho Hàng";
+}
+
+<style>
+    .admin {
+        font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 18px;
+        margin-bottom: 20px
+    }
+
+    .title {
+        font-size: 20px;
+        font-weight: 300;
+        letter-spacing: 1px;
+        color: #1a1a1a;
+        margin: 0
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        overflow: hidden
+    }
+
+    .card-body {
+        padding: 18px
+    }
+
+    .empty {
+        padding: 40px 16px;
+        text-align: center;
+        color: #888
+    }
+
+    .btn-primary {
+        background: #000;
+        color: #fff;
+        border: none;
+        border-radius: 2px;
+        padding: 8px 12px;
+        font-size: 12px;
+        text-decoration: none
+    }
+
+        .btn-primary:hover {
+            background: #333
+        }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px
+    }
+
+        .table thead th {
+            background: #fafafa;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            font-weight: 500;
+            font-size: 10px;
+            border-bottom: 1px solid #eaeaea;
+            padding: 12px 10px;
+            text-align: left
+        }
+
+        .table tbody td {
+            border-bottom: 1px solid #f2f2f2;
+            color: #444;
+            font-weight: 300;
+            padding: 12px 10px;
+            vertical-align: middle
+        }
+
+    .center {
+        text-align: center
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid #d9d9d9;
+        background: #f0f0f0;
+        color: #595959
+    }
+
+    .thumb {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border: 1px solid #e6e6e6;
+        border-radius: 2px
+    }
+
+    .act {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #000;
+        color: #fff;
+        border: 1px solid #000;
+        border-radius: 2px;
+        padding: 8px 10px;
+        font-size: 12px;
+        text-decoration: none
+    }
+
+        .act:hover {
+            background: #333;
+            border-color: #333
+        }
+
+    .acts {
+        display: flex;
+        justify-content: center;
+        gap: 8px
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-weight: 700;
+        border: 1px solid #c7d2fe;
+        background: #eef2ff;
+        color: #3730a3
+    }
+
+    .mono {
+        font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Courier New",monospace
+    }
+</style>
+
+<div class="admin max-w-7xl mx-auto py-8 px-4">
+    <div class="header">
+        <h3 class="title"><i class="fas fa-warehouse" style="margin-right:6px"></i>@ViewData["Title"]</h3>
+        <a asp-controller="Products" asp-action="Create" class="btn-primary">
+            <i class="fas fa-plus" style="margin-right:6px"></i>Thêm sản phẩm
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            @if (TempData["Success"] != null)
+            {
+                <div style="background:#f6ffed;border:1px solid #b7eb8f;color:#389e0d;padding:10px 12px;border-radius:2px;margin-bottom:16px;font-size:13px">
+                    <strong>Thành công!</strong> @TempData["Success"]
+                </div>
+            }
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="empty">
+                    <i class="fas fa-box-open" style="font-size:44px;color:#d9d9d9;margin-bottom:8px"></i>
+                    <div>Kho hàng của bạn chưa có biến thể nào.</div>
+                    <div style="font-size:12px;color:#aaa">Hãy thêm sản phẩm mới (bao gồm màu sắc và size) để bắt đầu quản lý tồn kho.</div>
+                    <div style="margin-top:12px">
+                        <a asp-controller="Products" asp-action="Create" class="btn-primary">
+                            <i class="fas fa-plus" style="margin-right:6px"></i>Thêm sản phẩm ngay
+                        </a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div style="overflow-x:auto">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Màu sắc</th>
+                                <th class="center">Size</th>
+                                <th>Ảnh Màu</th>
+                                <th class="center">Tồn kho</th>
+                                <th class="center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)  @* item là ProductSize *@
+                            {
+                                <tr>
+                                    <td>
+                                        <div style="display:flex;flex-direction:column">
+                                            <span style="font-weight:600;color:#1a1a1a">@item.ProductColor.Product.Name</span>
+                                            <span class="mono" style="font-size:12px;color:#999">SKU: @item.ProductColor.Product.Sku</span>
+                                        </div>
+                                    </td>
+
+                                    <td><span class="badge">@item.ProductColor.ColorName</span></td>
+
+                                    <td class="center mono">@item.SizeName</td>
+
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.ProductColor.ImagePath))
+                                        {
+                                            <img src="@item.ProductColor.ImagePath" alt="Ảnh màu @item.ProductColor.ColorName" class="thumb" />
+                                        }
+                                        else
+                                        {
+                                            <div class="thumb" style="display:flex;align-items:center;justify-content:center;color:#bbb">N/A</div>
+                                        }
+                                    </td>
+
+                                    <td class="center">
+                                        <span class="pill">@item.StockQuantity</span>
+                                    </td>
+
+                                    <td class="center">
+                                        <div class="acts">
+                                            <a asp-action="AddStock" asp-route-id="@item.Id" class="act" title="Nhập thêm kho cho Size này">
+                                                <i class="fas fa-plus-circle"></i> Nhập kho
+                                            </a>
+                                            <a asp-action="History" asp-route-id="@item.Id" class="act" title="Xem lịch sử nhập/xuất của Size này">
+                                                <i class="fas fa-history"></i> Lịch sử
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

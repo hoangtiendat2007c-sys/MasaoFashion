@@ -1,0 +1,209 @@
+﻿@model IEnumerable<Masaofashion.Models.WishlistItem>
+
+@{
+    ViewData["Title"] = "Danh sách Yêu thích";
+}
+
+<style>
+    .admin {
+        font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 18px;
+        margin-bottom: 20px
+    }
+
+    .title {
+        font-size: 20px;
+        font-weight: 300;
+        letter-spacing: 1px;
+        color: #1a1a1a;
+        margin: 0
+    }
+
+    .card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 2px;
+        overflow: hidden
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px
+    }
+
+        .table thead th {
+            background: #fafafa;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            font-weight: 500;
+            font-size: 10px;
+            border-bottom: 1px solid #eaeaea;
+            padding: 12px 10px;
+            text-align: left
+        }
+
+        .table tbody td {
+            border-bottom: 1px solid #f2f2f2;
+            color: #444;
+            font-weight: 300;
+            padding: 12px 10px;
+            vertical-align: middle
+        }
+
+    .thumb {
+        width: 72px;
+        height: 86px;
+        object-fit: cover;
+        border: 1px solid #e6e6e6;
+        border-radius: 2px
+    }
+
+    .name {
+        font-weight: 600;
+        color: #1a1a1a
+    }
+
+    .price {
+        font-weight: 700;
+        color: #3f51b5
+    }
+
+    .price-strike {
+        color: #999;
+        text-decoration: line-through;
+        margin-right: 6px
+    }
+
+    .center {
+        text-align: center
+    }
+
+    .actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px
+    }
+
+    .act {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 1px solid #eaeaea;
+        border-radius: 50%;
+        background: #fff;
+        color: #666;
+        transition: .2s
+    }
+
+        .act:hover {
+            background: #fafafa;
+            color: #1a1a1a
+        }
+
+    .empty {
+        padding: 40px 16px;
+        text-align: center;
+        color: #888
+    }
+
+    .btn-primary {
+        background: #000;
+        color: #fff;
+        border: 1px solid #000;
+        border-radius: 2px;
+        padding: 8px 12px;
+        font-size: 12px;
+        text-decoration: none
+    }
+
+        .btn-primary:hover {
+            background: #333;
+            border-color: #333
+        }
+</style>
+
+<div class="admin container mx-auto py-8 px-4">
+    <div class="header">
+        <h1 class="title"><i class="fas fa-heart" style="margin-right:6px;color:#e03131"></i>Danh sách Yêu thích</h1>
+    </div>
+
+    <div class="card">
+        @if (Model != null && Model.Any())
+        {
+            <div style="overflow-x:auto">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th colspan="2">Sản phẩm</th>
+                            <th>Giá</th>
+                            <th class="center">Ngày thêm</th>
+                            <th class="center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var imageUrl = item.Product?.ProductColors?.FirstOrDefault()?.ImagePath ?? "/images/placeholder.png";
+                            var hasSale = item.Product?.SalePrice.HasValue == true;
+                            var showPrice = hasSale ? item.Product!.SalePrice!.Value : item.Product!.Price;
+
+                            <tr>
+                                <td style="width:88px">
+                                    <img src="@imageUrl"
+                                         alt="@item.Product?.Name"
+                                         class="thumb"
+                                         onerror="this.onerror=null;this.src='https://placehold.co/72x86/e2e8f0/94a3b8?text=No+Img';" />
+                                </td>
+                                <td>
+                                    <div class="name">@item.Product?.Name</div>
+                                </td>
+                                <td>
+                                    @if (hasSale)
+                                    {
+                                        <span class="price-strike">@item.Product!.Price.ToString("N0") đ</span>
+                                    }
+                                    <span class="price">@showPrice.ToString("N0") đ</span>
+                                </td>
+                                <td class="center">@item.DateAdded.ToString("dd/MM/yyyy")</td>
+                                <td class="center">
+                                    <div class="actions">
+                                        <a asp-controller="Shop" asp-action="Details" asp-route-id="@item.ProductId" class="act" title="Xem chi tiết">
+                                            <i class="fas fa-search"></i>
+                                        </a>
+                                        <form asp-action="Remove" method="post" class="inline-block">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="productId" value="@item.ProductId" />
+                                            <button type="submit" class="act" title="Xóa khỏi Yêu thích" style="color:#a8071a">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty">
+                Bạn chưa có sản phẩm yêu thích nào.
+                <div style="margin-top:12px">
+                    <a asp-controller="Shop" asp-action="Index" class="btn-primary">Khám phá sản phẩm</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

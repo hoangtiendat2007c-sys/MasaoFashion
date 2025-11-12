@@ -1,0 +1,744 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Masaofashion.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Masaofashion</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+        }
+
+        /* Top Banner */
+        .top-banner {
+            background: #000;
+            color: #fff;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Header */
+        .main-header {
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+            .main-header.scrolled {
+                box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            }
+
+        /* Logo */
+        .brand-logo {
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: #000;
+            text-transform: uppercase;
+        }
+
+        /* Navigation Links */
+        .nav-item {
+            color: #1a1a1a;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+            .nav-item::before {
+                content: '';
+                position: absolute;
+                bottom: -1px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 0;
+                height: 2px;
+                background: #000;
+                transition: width 0.3s ease;
+            }
+
+            .nav-item:hover {
+                color: #000;
+            }
+
+                .nav-item:hover::before {
+                    width: 80%;
+                }
+
+            .nav-item.sale {
+                color: #e63946;
+                font-weight: 700;
+            }
+
+        /* Header Icons */
+        .header-icon {
+            color: #1a1a1a;
+            font-size: 20px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+            .header-icon:hover {
+                color: #000;
+                transform: scale(1.1);
+            }
+
+        /* User Dropdown */
+        .user-dropdown {
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border: 1px solid #f0f0f0;
+        }
+
+        .dropdown-item {
+            font-size: 13px;
+            color: #333;
+            padding: 12px 20px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+            .dropdown-item:hover {
+                background: #f8f8f8;
+            }
+
+            .dropdown-item i {
+                width: 18px;
+                margin-right: 12px;
+                color: #666;
+            }
+
+        /* Footer */
+        .footer-section {
+            background: #1a1a1a;
+            color: #999;
+        }
+
+        .footer-heading {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .footer-link {
+            color: #999;
+            font-size: 13px;
+            line-height: 2;
+            transition: color 0.2s ease;
+        }
+
+            .footer-link:hover {
+                color: #fff;
+            }
+
+        .footer-bottom {
+            background: #0a0a0a;
+            color: #666;
+            font-size: 11px;
+        }
+
+        /* Chatbot Styles */
+        .chatbot-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+        }
+
+        .chatbot-button {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #000;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+            .chatbot-button:hover {
+                transform: scale(1.1);
+                box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            }
+
+            .chatbot-button i {
+                font-size: 24px;
+                color: white;
+            }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 72px;
+            right: 0;
+            width: 380px;
+            height: 550px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: #000;
+            color: white;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .chatbot-header h3 {
+                margin: 0;
+                font-size: 15px;
+                font-weight: 600;
+            }
+
+            .chatbot-header button {
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                font-size: 18px;
+                padding: 4px;
+                transition: opacity 0.2s;
+            }
+
+                .chatbot-header button:hover {
+                    opacity: 0.7;
+                }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+            .message.bot .message-content a {
+                color: #000;
+                text-decoration: underline;
+                font-weight: 500;
+            }
+
+        .message.user .message-content {
+            background: #000;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chatbot-input-area {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 24px;
+            outline: none;
+            font-size: 13px;
+            transition: border-color 0.2s;
+        }
+
+            .chatbot-input:focus {
+                border-color: #000;
+            }
+
+        .chatbot-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #000;
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+            .chatbot-send-btn:hover:not(:disabled) {
+                transform: scale(1.05);
+            }
+
+            .chatbot-send-btn:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+            width: fit-content;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+            .typing-indicator span {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: #999;
+                animation: typing 1.4s infinite;
+            }
+
+                .typing-indicator span:nth-child(2) {
+                    animation-delay: 0.2s;
+                }
+
+                .typing-indicator span:nth-child(3) {
+                    animation-delay: 0.4s;
+                }
+
+        @@keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .chatbot-window {
+                width: calc(100vw - 40px);
+                height: calc(100vh - 120px);
+            }
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Top Banner -->
+    <div class="top-banner py-2">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <div class="flex gap-4 text-xs">
+                    <span><i class="fas fa-phone fa-sm mr-1"></i> HOTLINE: 0332983070</span>
+                    <span class="hidden md:inline"><i class="fas fa-envelope fa-sm mr-1"></i> support@masaofashion.vn</span>
+                </div>
+                <div class="text-xs hidden sm:block">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header sticky top-0 z-50">
+        <nav class="py-5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between">
+
+                    <!-- Logo -->
+                    <div class="flex-shrink-0">
+                        <a asp-area="" asp-controller="Shop" asp-action="Index" class="brand-logo">
+                            MASAOFASHION
+                        </a>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="hidden lg:flex items-center space-x-1">
+                        <a asp-controller="Shop" asp-action="Index" class="nav-item">Trang chủ</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-category="Nam" class="nav-item">Nam</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-category="Nữ" class="nav-item">Nữ</a>
+                        <a asp-controller="Shop" asp-action="Index" asp-route-category="Khuyến mãi" class="nav-item sale">Sale Off</a>
+                    </div>
+
+                    <!-- Right Icons -->
+                    <div class="flex items-center space-x-6">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            var user = await UserManager.GetUserAsync(User);
+                            @if (user != null)
+                            {
+                                bool isAdmin = User.IsInRole("Admin");
+
+                                <a asp-controller="Wishlist" asp-action="Index" class="header-icon">
+                                    <i class="far fa-heart"></i>
+                                </a>
+
+                                <a asp-controller="Cart" asp-action="Index" class="header-icon">
+                                    <i class="fas fa-shopping-bag"></i>
+                                </a>
+
+                                <a asp-controller="User" asp-action="Orders" class="header-icon hidden lg:block">
+                                    <i class="far fa-clipboard"></i>
+                                </a>
+
+                                <div class="relative">
+                                    <button id="user-menu-button" onclick="toggleUserMenu()" class="header-icon flex items-center space-x-1">
+                                        <i class="far fa-user"></i>
+                                        <i class="fas fa-chevron-down text-xs"></i>
+                                    </button>
+
+                                    <div id="user-menu" class="user-dropdown absolute right-0 mt-3 w-64 hidden flex-col z-50">
+                                        <div class="px-5 py-4 border-b border-gray-100">
+                                            <p class="text-xs text-gray-500 mb-1">Xin chào</p>
+                                            <p class="text-sm font-bold text-gray-900">@user.FullName</p>
+                                        </div>
+
+                                        @if (isAdmin)
+                                        {
+                                            <div class="py-2">
+                                                <a asp-area="Admin" asp-controller="Admin" asp-action="Dashboard" class="dropdown-item">
+                                                    <i class="fas fa-chart-line"></i>
+                                                    <span>Dashboard</span>
+                                                </a>
+                                                <a asp-area="Admin" asp-controller="Voucher" asp-action="Index" class="dropdown-item">
+                                                    <i class="fas fa-tags"></i>
+                                                    <span>Quản lý Voucher</span>
+                                                </a>
+                                                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="dropdown-item">
+                                                    <i class="fas fa-tshirt"></i>
+                                                    <span>Quản lý Sản phẩm</span>
+                                                </a>
+                                                <a asp-area="Admin" asp-controller="Admin" asp-action="ProductStock" class="dropdown-item">
+                                                    <i class="fas fa-warehouse"></i>
+                                                    <span>Quản lý Tồn kho</span>
+                                                </a>
+                                                <a asp-area="Admin" asp-controller="Warehouse" asp-action="Index" class="dropdown-item">
+                                                    <i class="fas fa-boxes"></i>
+                                                    <span>Nhập kho</span>
+                                                </a>
+                                                <a asp-area="Admin" asp-controller="Promotion" asp-action="Index" class="dropdown-item">
+                                                    <i class="fas fa-gift"></i>
+                                                    <span>Quản lý Khuyến mãi</span>
+                                                </a>
+                                                <div class="border-t border-gray-100 my-2"></div>
+                                            </div>
+                                        }
+
+                                        <div class="py-2">
+                                            <a asp-controller="User" asp-action="Orders" class="dropdown-item lg:hidden">
+                                                <i class="far fa-clipboard"></i>
+                                                <span>Đơn hàng của tôi</span>
+                                            </a>
+                                        </div>
+
+                                        <div class="border-t border-gray-100"></div>
+
+                                        <div class="py-2">
+                                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                                <button type="submit" class="dropdown-item w-full text-left text-red-600 hover:bg-red-50">
+                                                    <i class="fas fa-sign-out-alt"></i>
+                                                    <span>Đăng xuất</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <a asp-area="" asp-controller="Account" asp-action="Register" class="hidden md:inline-block text-xs font-semibold text-gray-700 hover:text-black uppercase letter-spacing-wide">
+                                Đăng ký
+                            </a>
+                            <a asp-area="" asp-controller="Account" asp-action="Login" class="inline-block px-6 py-2 bg-black text-white text-xs font-semibold uppercase tracking-wider hover:bg-gray-800 transition">
+                                Đăng nhập
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex-grow">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-container">
+        <button class="chatbot-button" onclick="toggleChatbot()">
+            <i class="fas fa-comments"></i>
+        </button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>Trợ lý AI</h3>
+                <button onclick="toggleChatbot()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages"></div>
+            <div class="chatbot-input-area">
+                <input type="text"
+                       class="chatbot-input"
+                       id="chatbotInput"
+                       placeholder="Nhập câu hỏi..."
+                       onkeypress="if(event.key === 'Enter') sendMessage()" />
+                <button class="chatbot-send-btn" id="chatbotSendBtn" onclick="sendMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // User Menu Toggle
+        function toggleUserMenu() {
+            const menu = document.getElementById('user-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+                menu.classList.toggle('flex');
+            }
+        }
+
+        document.addEventListener('click', (event) => {
+            const button = document.getElementById('user-menu-button');
+            const menu = document.getElementById('user-menu');
+            if (menu && !menu.classList.contains('hidden') && button && !button.contains(event.target) && !menu.contains(event.target)) {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+            }
+        });
+
+        // Header Scroll Effect
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('.main-header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Chatbot Functions
+        const chatHistoryKey = 'masaofashion_chatHistory';
+
+        function toggleChatbot() {
+            const window = document.getElementById('chatbotWindow');
+            window.classList.toggle('active');
+            if (window.classList.contains('active')) {
+                document.getElementById('chatbotInput').focus();
+                if (document.getElementById('chatbotMessages').children.length <= 1) {
+                    loadChatHistory();
+                }
+                scrollToBottom();
+            }
+        }
+
+        function displayMessage(messageText, isUser) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            if (isUser) {
+                contentDiv.innerText = messageText;
+            } else {
+                if (typeof marked !== 'undefined') {
+                    contentDiv.innerHTML = marked.parse(messageText);
+                } else {
+                    contentDiv.innerText = messageText;
+                }
+            }
+            messageDiv.appendChild(contentDiv);
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function saveChatHistory(messageText, isUser) {
+            try {
+                let history = JSON.parse(sessionStorage.getItem(chatHistoryKey) || '[]');
+                history.push({ text: messageText, user: isUser });
+                if (history.length > 50) {
+                    history = history.slice(history.length - 50);
+                }
+                sessionStorage.setItem(chatHistoryKey, JSON.stringify(history));
+            } catch (e) {
+                console.error("Lỗi khi lưu lịch sử chat:", e);
+            }
+        }
+
+        function loadChatHistory() {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            messagesContainer.innerHTML = '';
+            try {
+                const history = JSON.parse(sessionStorage.getItem(chatHistoryKey) || '[]');
+                if (history.length === 0) {
+                    displayMessage("Xin chào! Tôi là trợ lý AI của Masaofashion. Tôi có thể giúp bạn tìm sản phẩm, kiểm tra giá và khuyến mãi. Hãy hỏi tôi nhé!", false);
+                } else {
+                    history.forEach(msg => displayMessage(msg.text, msg.user));
+                }
+            } catch (e) {
+                displayMessage("Xin chào! Tôi là trợ lý AI của Masaofashion. Tôi có thể giúp bạn tìm sản phẩm, kiểm tra giá và khuyến mãi. Hãy hỏi tôi nhé!", false);
+            }
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.className = 'typing-indicator';
+            indicatorDiv.innerHTML = '<span></span><span></span><span></span>';
+            typingDiv.appendChild(indicatorDiv);
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatbotInput');
+            const sendBtn = document.getElementById('chatbotSendBtn');
+            const message = input.value.trim();
+            if (!message) return;
+            displayMessage(message, true);
+            saveChatHistory(message, true);
+            input.value = '';
+            sendBtn.disabled = true;
+            showTypingIndicator();
+            try {
+                const response = await fetch('/api/chatbot/message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                removeTypingIndicator();
+                if (response.ok) {
+                    displayMessage(data.response, false);
+                    saveChatHistory(data.response, false);
+                } else {
+                    const errorMsg = '⚠️ Xin lỗi, có lỗi xảy ra. Vui lòng thử lại.';
+                    displayMessage(errorMsg, false);
+                    saveChatHistory(errorMsg, false);
+                }
+            } catch (error) {
+                removeTypingIndicator();
+                const errorMsg = '⚠️ Không thể kết nối. Vui lòng thử lại.';
+                displayMessage(errorMsg, false);
+                saveChatHistory(errorMsg, false);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadChatHistory();
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

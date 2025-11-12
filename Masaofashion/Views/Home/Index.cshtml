@@ -1,0 +1,303 @@
+﻿@model IEnumerable<Masaofashion.Models.Product>
+
+@{
+    ViewData["Title"] = "Cửa hàng Masaofashion";
+}
+
+<style>
+    /* Rubies-inspired Shop Page */
+    .shop-container {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .shop-title {
+        font-size: 24px;
+        font-weight: 300;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #1a1a1a;
+    }
+
+    .shop-subtitle {
+        font-size: 12px;
+        font-weight: 300;
+        color: #999;
+        letter-spacing: 0.5px;
+    }
+
+    .search-input {
+        border: 1px solid #ddd;
+        padding: 12px 20px;
+        font-size: 12px;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+        border-radius: 2px;
+    }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #000;
+        }
+
+    .search-button {
+        color: #999;
+        transition: color 0.2s ease;
+    }
+
+        .search-button:hover {
+            color: #000;
+        }
+
+    .product-card {
+        transition: transform 0.3s ease;
+    }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+        }
+
+    .product-image-wrapper {
+        background: #fafafa;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.05);
+    }
+
+    .sale-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: #d32f2f;
+        color: white;
+        font-size: 10px;
+        font-weight: 400;
+        padding: 6px 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 2px;
+    }
+
+    .product-info {
+        padding: 16px 4px;
+    }
+
+    .product-name {
+        font-size: 13px;
+        font-weight: 300;
+        color: #1a1a1a;
+        margin-bottom: 4px;
+        letter-spacing: 0.3px;
+    }
+
+    .product-brand {
+        font-size: 10px;
+        font-weight: 300;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+    }
+
+    .product-price {
+        font-size: 16px;
+        font-weight: 300;
+        color: #1a1a1a;
+    }
+
+    .product-price-sale {
+        font-size: 16px;
+        font-weight: 300;
+        color: #d32f2f;
+    }
+
+    .product-price-original {
+        font-size: 12px;
+        color: #999;
+        text-decoration: line-through;
+        font-weight: 300;
+    }
+
+    .btn-add-to-cart {
+        background: #000;
+        color: white;
+        font-size: 10px;
+        font-weight: 400;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 12px 20px;
+        border: none;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+        width: 100%;
+    }
+
+        .btn-add-to-cart:hover {
+            background: #333;
+        }
+
+    .empty-state-icon {
+        width: 80px;
+        height: 80px;
+        color: #e0e0e0;
+    }
+</style>
+
+<div class="shop-container bg-white">
+    <div class="container mx-auto py-16 px-4 max-w-7xl">
+        <h1 class="shop-title text-center mb-3">
+            Cửa hàng
+        </h1>
+        <p class="shop-subtitle text-center mb-12">Khám phá bộ sưu tập mới nhất</p>
+
+        <div class="mb-16 max-w-2xl mx-auto">
+            <form asp-controller="Home" asp-action="Index" method="get" class="relative">
+                <input type="text" name="searchString" value="@ViewData["CurrentSearch"]"
+                       placeholder="Tìm kiếm sản phẩm..."
+                       class="search-input w-full pr-12" />
+                <button type="submit" class="search-button absolute right-4 top-1/2 transform -translate-y-1/2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var product in Model)
+                {
+                    var imageUrl = product.ProductColors?.FirstOrDefault(pc => !string.IsNullOrEmpty(pc.ImagePath))?.ImagePath ?? "/images/placeholder.png";
+
+                    var now = DateTime.Now;
+                    bool isOnSale = product.SalePrice.HasValue
+                    && product.SaleStartDate.HasValue
+                    && product.SaleEndDate.HasValue
+                    && product.SaleStartDate <= now
+                    && product.SaleEndDate >= now;
+
+                    <div class="product-card">
+                        <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="block product-image-wrapper mb-4">
+                            <img src="@imageUrl" alt="@product.Name" class="product-image">
+                            @if (isOnSale)
+                            {
+                                <span class="sale-badge">Sale</span>
+                            }
+                        </a>
+
+                        <div class="product-info">
+                            <p class="product-brand">@product.Brand</p>
+                            <h3 class="product-name">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@product.Id" class="hover:text-gray-600 transition duration-200">
+                                    @product.Name
+                                </a>
+                            </h3>
+
+                            <div class="flex items-center justify-between mb-4">
+                                @if (isOnSale)
+                                {
+                                    <div class="flex items-center gap-2">
+                                        <span class="product-price-sale">
+                                            @product.SalePrice.Value.ToString("N0") đ
+                                        </span>
+                                        <span class="product-price-original">
+                                            @product.Price.ToString("N0") đ
+                                        </span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="product-price">
+                                        @product.Price.ToString("N0") đ
+                                    </span>
+                                }
+                            </div>
+
+                            <button type="button"
+                                    class="btn-add-to-cart add-to-cart-button"
+                                    data-product-id="@product.Id">
+                                Thêm vào giỏ
+                            </button>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-span-full text-center py-24">
+                    <svg class="empty-state-icon mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    <h4 class="text-lg font-light text-gray-600 mb-4 tracking-wide">Không tìm thấy sản phẩm</h4>
+                    @if (!string.IsNullOrEmpty(ViewData["CurrentSearch"] as string) || !string.IsNullOrEmpty(ViewData["CurrentCategory"] as string))
+                    {
+                        <p class="text-gray-500 font-light mb-6 text-sm">Không có sản phẩm phù hợp với tìm kiếm của bạn</p>
+                        <a asp-controller="Home" asp-action="Index" class="inline-block text-black hover:text-gray-600 font-light transition duration-200 underline text-sm uppercase tracking-wider">
+                            Xem tất cả sản phẩm
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-gray-500 font-light text-sm">Cửa hàng đang được cập nhật</p>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.add-to-cart-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.getAttribute('data-product-id');
+                console.log(`Đã bấm nút thêm vào giỏ cho sản phẩm ID: ${productId}`);
+
+                // Logic AJAX để thêm vào giỏ hàng thực tế
+                /*
+                fetch('/Cart/AddToCart', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ productId: parseInt(productId), quantity: 1 })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => { throw new Error(err.message || 'Lỗi không xác định từ server'); });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        alert('Đã thêm sản phẩm vào giỏ hàng!');
+                        const cartCountElement = document.getElementById('cart-item-count');
+                        if (cartCountElement && data.cartItemCount !== undefined) {
+                            cartCountElement.innerText = data.cartItemCount;
+                            cartCountElement.classList.remove('hidden');
+                        }
+                    } else {
+                        alert('Lỗi khi thêm vào giỏ: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Lỗi khi gọi API AddToCart:', error);
+                    alert('Đã xảy ra lỗi khi thêm sản phẩm vào giỏ. Vui lòng thử lại.');
+                });
+                */
+
+                alert(`Đã yêu cầu thêm sản phẩm ID: ${productId} vào giỏ! (Cần xử lý logic thực tế)`);
+            });
+        });
+    </script>
+}
